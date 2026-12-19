@@ -29,6 +29,7 @@ function renderInputMatrix(n, data = null) {
             const td = document.createElement('td');
             const input = document.createElement('input');
             input.type = 'number';
+            input.min = '0';
             input.step = 'any';
             input.dataset.row = i;
             input.dataset.col = j;
@@ -54,8 +55,8 @@ function readInputMatrix() {
     const matrix = Array.from({ length: n }, () => Array(n).fill(0));
     for (const input of inputs) {
         const val = parseFloat(input.value);
-        if (isNaN(val)) {
-            alert('Все ячейки должны содержать числа.');
+        if (isNaN(val) || val < 0) {
+            alert('Все ячейки должны содержать неотрицательные числа.');
             return null;
         }
         matrix[input.dataset.row][input.dataset.col] = val;
