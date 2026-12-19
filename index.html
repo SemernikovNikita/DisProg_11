@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача о назначениях (Метод Мака)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Задача о назначениях (метод Мака)</h1>
+
+        <div class="controls">
+            <label for="size">Размер матрицы (n):</label>
+            <input type="number" id="size" min="2" max="15" value="5">
+            <button id="btn-create">Создать таблицу</button>
+        </div>
+
+        <div id="matrix-container"></div>
+
+        <div class="controls">
+            <button id="btn-solve">Решить</button>
+            <label>
+                <input type="checkbox" id="show-steps" checked>
+                Показывать пошаговое решение
+            </label>
+        </div>
+
+        <div id="output"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
