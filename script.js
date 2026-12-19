@@ -3,6 +3,12 @@ const matrixContainer = document.getElementById('matrix-container');
 const outputDiv = document.getElementById('output');
 const showStepsCheckbox = document.getElementById('show-steps');
 
+sizeInput.addEventListener('keydown', (e) => {
+    if (e.key === '-' || e.key === '+' || e.key === 'e' || e.key === 'E') {
+        e.preventDefault();
+    }
+});
+
 document.getElementById('btn-create').addEventListener('click', () => {
     const n = parseInt(sizeInput.value, 10);
     if (isNaN(n) || n < 2 || n > 15) {
@@ -34,6 +40,29 @@ function renderInputMatrix(n, data = null) {
             input.dataset.row = i;
             input.dataset.col = j;
             input.value = data ? data[i][j] : 0;
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                    e.preventDefault();
+                }
+            });
+
+            input.addEventListener('input', () => {
+                const v = parseFloat(input.value);
+                if (!isNaN(v) && v < 0) {
+                    input.value = Math.abs(v);
+                }
+            });
+
+            input.addEventListener('paste', () => {
+                setTimeout(() => {
+                    const v = parseFloat(input.value);
+                    if (!isNaN(v) && v < 0) {
+                        input.value = Math.abs(v);
+                    }
+                }, 0);
+            });
+
             td.appendChild(input);
             tr.appendChild(td);
         }
@@ -54,9 +83,12 @@ function readInputMatrix() {
 
     const matrix = Array.from({ length: n }, () => Array(n).fill(0));
     for (const input of inputs) {
-        const val = parseFloat(input.value);
-        if (isNaN(val) || val < 0) {
+        const raw = input.value.trim();
+        const val = Number(raw);
+        if (raw === '' || !Number.isFinite(val) || val < 0) {
             alert('Все ячейки должны содержать неотрицательные числа.');
+            input.value = '0';
+            input.focus();
             return null;
         }
         matrix[input.dataset.row][input.dataset.col] = val;
@@ -156,7 +188,7 @@ function initialUnderline(mat) {
             colCount[c]++;
         }
     }
-
+    
     for (let i = 0; i < n; i++) {
         if (underlinedCol[i] === -1) {
             let bestCol = rowMins[i][0];
@@ -187,6 +219,11 @@ function isSolved(underlinedCol, n) {
 }
 
 function solveMack(orig) {
+    if (orig.some(row => row.some(v => typeof v !== 'number' || !Number.isFinite(v) || v < 0))) {
+        alert('Отрицательные числа не допускаются.');
+        return;
+    }
+
     outputDiv.innerHTML = '';
     const n = orig.length;
     const mat = orig.map(row => [...row]);
@@ -197,7 +234,7 @@ function solveMack(orig) {
     let plusCols = new Set();
 
     if (showSteps) {
-        renderStepTable('Поиск минимумов в строках', mat, underlinedCol, primed, plusCols);
+        renderStepTable('Предварительный этап (поиск минимумов в строках)', mat, underlinedCol, primed, plusCols);
     }
 
     let maxIter = 500;
@@ -210,8 +247,7 @@ function solveMack(orig) {
 
         let targetCol = -1;
 
-        while (targetCol === -1 && maxIter-- > 0) {
-            let theta = Infinity;
+        while (targetCol === -1 && maxIter-- > 0) {let theta = Infinity;
             const sideInfo = Array(n).fill(null);
             const candidates = [];
 
@@ -256,7 +292,7 @@ function solveMack(orig) {
             }
 
             if (showSteps) {
-                renderStepTable('Шаг 3', mat, underlinedCol, primed, plusCols);
+                renderStepTable('Шаг 3 (прибавление θ и расстановка штрихов)', mat, underlinedCol, primed, plusCols);
             }
 
             const currentColCounts = getColumnCounts(underlinedCol, n);
@@ -306,11 +342,10 @@ function solveMack(orig) {
         plusCols = new Set();
 
         if (showSteps) {
-            renderStepTable('Шаги 5–7', mat, underlinedCol, primed, plusCols);
+            renderStepTable('Шаги 5–7 (обновление подчёркиваний)', mat, underlinedCol, primed, plusCols);
         }
     }
 
-    // Итоговый вывод
     let totalCost = 0;
     const assignments = [];
     for (let i = 0; i < n; i++) {
